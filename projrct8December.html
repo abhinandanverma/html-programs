@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory Management System</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf0f5;
+        }
+
+        header {
+            background: #173b65;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        header p {
+            margin-top: 8px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 25px auto;
+        }
+
+        /* Dashboard */
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0001;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            color: #173b65;
+        }
+
+        /* Sections */
+
+        .form-section,
+        .table-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #173b65;
+        }
+
+        /* Input */
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #173b65;
+        }
+
+        /* Buttons */
+
+        button {
+            background: #16803c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .cancel {
+            background: #777;
+        }
+
+        .edit {
+            background: #e49b17;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        /* Table */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #173b65;
+            color: white;
+        }
+
+        .low-stock {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .in-stock {
+            color: green;
+            font-weight: bold;
+        }
+
+        #emptyMessage {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 700px) {
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 95%;
+            }
+
+            .form-section,
+            .table-section {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            th, td {
+                padding: 8px;
+                font-size: 13px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>Inventory Management System</h1>
+        <p>Manage Your Products Easily</p>
+    </header>
+
+    <div class="container">
+
+        <!-- Dashboard -->
+
+        <div class="dashboard">
+
+            <div class="card">
+                <h3>Total Products</h3>
+                <h2 id="totalProducts">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Quantity</h3>
+                <h2 id="totalQty">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Stock Value</h3>
+                <h2 id="totalValue">₹0</h2>
+            </div>
+
+        </div>
+
+        <!-- Add Product -->
+
+        <section class="form-section">
+
+            <h2 id="formTitle">Add Product</h2>
+
+            <input
+                type="text"
+                id="name"
+                placeholder="Product Name"
+            >
+
+            <input
+                type="number"
+                id="price"
+                placeholder="Price"
+                min="0.01"
+                step="0.01"
+            >
+
+            <input
+                type="number"
+                id="qty"
+                placeholder="Quantity"
+                min="0"
+                step="1"
+            >
+
+            <button id="submitBtn" onclick="addProduct()">
+                Add Product
+            </button>
+
+            <button
+                id="cancelBtn"
+                class="cancel"
+                onclick="cancelEdit()"
+                hidden
+            >
+                Cancel
+            </button>
+
+        </section>
+
+        <!-- Product List -->
+
+        <section class="table-section">
+
+            <h2>Product List</h2>
+
+            <input
+                type="text"
+                id="search"
+                placeholder="Search Product..."
+                oninput="showProducts()"
+            >
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="list"></tbody>
+
+                </table>
+
+            </div>
+
+            <p id="emptyMessage">
+                No products found.
+            </p>
+
+        </section>
+
+    </div>
+
+    <script>
+
+        // Load Products From Local Storage
+
+        let products = [];
+
+        try {
+
+            const savedProducts = JSON.parse(
+                localStorage.getItem("products") || "[]"
+            );
+
+            products = Array.isArray(savedProducts)
+                ? savedProducts.filter(p =>
+                    p &&
+                    typeof p.name === "string" &&
+                    Number.isFinite(Number(p.price)) &&
+                    Number(p.price) > 0 &&
+                    Number.isInteger(Number(p.qty)) &&
+                    Number(p.qty) >= 0
+                ).map(p => ({
+                    name: p.name,
+                    price: Number(p.price),
+                    qty: Number(p.qty)
+                }))
+                : [];
+
+        } catch (error) {
+
+            products = [];
+
+        }
+
+        let editIndex = -1;
+
+
+        // Add Product
+
+        function addProduct() {
+
+            let name = document.getElementById("name").value.trim();
+
+            let priceInput = document.getElementById("price").value;
+            let qtyInput = document.getElementById("qty").value;
+
+            let price = Number(priceInput);
+            let qty = Number(qtyInput);
+
+            if (
+                !name ||
+                priceInput === "" ||
+                qtyInput === "" ||
+                !Number.isFinite(price) ||
+                price <= 0 ||
+                !Number.isInteger(qty) ||
+                qty < 0
+            ) {
+
+                alert("Please enter valid product details.");
+                return;
+
+            }
+
+            const product = {
+                name: name,
+                price: price,
+                qty: qty
+            };
+
+            if (editIndex === -1) {
+
+                products.push(product);
+
+            } else {
+
+                products[editIndex] = product;
+                editIndex = -1;
+
+                document.getElementById("formTitle").innerText =
+                    "Add Product";
+
+                document.getElementById("submitBtn").innerText =
+                    "Add Product";
+
+                document.getElementById("cancelBtn").hidden = true;
+
+            }
+
+            save();
+            clearForm();
+            showProducts();
+
+        }
+
+
+        // Save Products
+
+        function save() {
+
+            localStorage.setItem(
+                "products",
+                JSON.stringify(products)
+            );
+
+        }
+
+
+        // Clear Form
+
+        function clearForm() {
+
+            document.getElementById("name").value = "";
+            document.getElementById("price").value = "";
+            document.getElementById("qty").value = "";
+
+        }
+
+
+        // Show Products
+
+        function showProducts() {
+
+            let list = document.getElementById("list");
+
+            let search = document.getElementById("search")
+                .value.trim().toLowerCase();
+
+            list.replaceChildren();
+
+            let filteredProducts = products
+                .map((product, index) => ({ product, index }))
+                .filter(item =>
+                    item.product.name.toLowerCase().includes(search)
+                );
+
+            filteredProducts.forEach(item => {
+
+                let p = item.product;
+                let i = item.index;
+
+                let row = document.createElement("tr");
+
+                function addCell(value, className = "") {
+
+                    let cell = document.createElement("td");
+
+                    cell.textContent = value;
+                    cell.className = className;
+
+                    row.appendChild(cell);
+
+                    return cell;
+
+                }
+
+                addCell(p.name);
+                addCell("₹" + p.price.toFixed(2));
+                addCell(p.qty);
+
+                addCell(
+                    p.qty <= 5 ? "Low Stock" : "In Stock",
+                    p.qty <= 5 ? "low-stock" : "in-stock"
+                );
+
+                let actionCell = document.createElement("td");
+
+                let editBtn = document.createElement("button");
+
+                editBtn.textContent = "Edit";
+                editBtn.className = "edit";
+                editBtn.onclick = () => editProduct(i);
+
+                let deleteBtn = document.createElement("button");
+
+                deleteBtn.textContent = "Delete";
+                deleteBtn.className = "delete";
+                deleteBtn.onclick = () => deleteProduct(i);
+
+                actionCell.append(editBtn, deleteBtn);
+
+                row.appendChild(actionCell);
+
+                list.appendChild(row);
+
+            });
+
+
+            // No Product Found
+
+            document.getElementById("emptyMessage").style.display =
+                filteredProducts.length === 0 ? "block" : "none";
+
+
+            // Dashboard Calculation
+
+            let totalQty = products.reduce(
+                (sum, p) => sum + p.qty, 0
+            );
+
+            let totalValue = products.reduce(
+                (sum, p) => sum + p.price * p.qty, 0
+            );
+
+            document.getElementById("totalProducts").innerText =
+                products.length;
+
+            document.getElementById("totalQty").innerText =
+                totalQty;
+
+            document.getElementById("totalValue").innerText =
+                "₹" + totalValue.toFixed(2);
+
+        }
+
+
+        // Edit Product
+
+        function editProduct(i) {
+
+            let p = products[i];
+
+            document.getElementById("name").value = p.name;
+            document.getElementById("price").value = p.price;
+            document.getElementById("qty").value = p.qty;
+
+            editIndex = i;
+
+            document.getElementById("formTitle").innerText =
+                "Edit Product";
+
+            document.getElementById("submitBtn").innerText =
+                "Update Product";
+
+            document.getElementById("cancelBtn").hidden = false;
+
+            document.getElementById("name").focus();
+
+        }
+
+
+        // Cancel Edit
+
+        function cancelEdit() {
+
+            editIndex = -1;
+
+            clearForm();
+
+            document.getElementById("formTitle").innerText =
+                "Add Product";
+
+            document.getElementById("submitBtn").innerText =
+                "Add Product";
+
+            document.getElementById("cancelBtn").hidden = true;
+
+        }
+
+
+        // Delete Product
+
+        function deleteProduct(i) {
+
+            let confirmDelete = confirm(
+                "Are you sure you want to delete this product?"
+            );
+
+            if (!confirmDelete) {
+                return;
+            }
+
+            products.splice(i, 1);
+
+            if (editIndex === i) {
+
+                cancelEdit();
+
+            } else if (editIndex > i) {
+
+                editIndex--;
+
+            }
+
+            save();
+            showProducts();
+
+        }
+
+
+        // Initial Display
+
+        showProducts();
+
+    </script>
+
+</body>
+
+</html>
